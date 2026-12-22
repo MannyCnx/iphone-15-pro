@@ -10,10 +10,12 @@ import { useEffect } from "react";
 import { useGLTF, useTexture } from "@react-three/drei";
 
 const MODEL_URL = `${import.meta.env.BASE_URL}models/scene.glb`;
+// Draco decoder served from this site, so no third-party script is needed.
+const DRACO_PATH = `${import.meta.env.BASE_URL}draco/`;
 import * as THREE from "three";
 
 function Model(props) {
-  const { nodes, materials } = useGLTF(MODEL_URL);
+  const { nodes, materials } = useGLTF(MODEL_URL, DRACO_PATH);
 
   const texture = useTexture(props.item.img);
 
@@ -259,4 +261,4 @@ function Model(props) {
 
 export default Model;
 
-useGLTF.preload(MODEL_URL);
+useGLTF.preload(MODEL_URL, DRACO_PATH);

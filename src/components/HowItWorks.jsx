@@ -27,8 +27,10 @@ const HowItWorks = () => {
     });
   }, []);
 
+  // overflow-hidden: the chip starts at twice its size while it animates in,
+  // which would otherwise make the page wider than a phone screen.
   return (
-    <section className="common-padding">
+    <section className="common-padding overflow-hidden">
       <div className="screen-max-width">
         <div id="chip" className="flex-center w-full my-20">
           <img src={chipImg} alt="chip" width={180} height={180} />
