@@ -11,6 +11,7 @@ for (const width of [360, 390, 412]) {
   for (let y = 0; y < 12000; y += 600) { await page.mouse.wheel(0, 600); await page.waitForTimeout(250); }
   await page.waitForTimeout(1500);
   const r = await page.evaluate(() => {
+    document.body.style.overflowX = "visible"; document.documentElement.style.overflowX = "visible";
     const vw = document.documentElement.clientWidth;
     const out = [];
     for (const el of document.querySelectorAll("body *")) {
@@ -18,7 +19,7 @@ for (const width of [360, 390, 412]) {
       if (b.width === 0 || b.height === 0) continue;
       if (b.right > vw + 1 || b.left < -1) {
         let p = el.parentElement, clipped = false;
-        while (p && p !== document.body) { const s = getComputedStyle(p); if (/(hidden|clip)/.test(s.overflowX)) { const pb = p.getBoundingClientRect(); if (pb.right <= vw + 1 && pb.left >= -1) { clipped = true; break; } } p = p.parentElement; }
+        while (p && p !== document.body && p !== document.documentElement) { const s = getComputedStyle(p); if (/(hidden|clip)/.test(s.overflowX)) { const pb = p.getBoundingClientRect(); if (pb.right <= vw + 1 && pb.left >= -1) { clipped = true; break; } } p = p.parentElement; }
         if (!clipped) out.push(`${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}.${String(el.className).slice(0, 80)} [${Math.round(b.left)},${Math.round(b.right)}]`);
       }
     }
