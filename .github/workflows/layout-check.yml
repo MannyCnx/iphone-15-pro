@@ -1,0 +1,22 @@
+name: Layout check (temporary)
+on:
+  push:
+    branches: [layout-check]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: npx vite preview --port 4173 --strictPort &
+      - run: sleep 3 && node scripts/layout-check.mjs http://localhost:4173/iphone-15-pro/
