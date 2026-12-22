@@ -5,6 +5,8 @@ for (const width of [360, 390, 412]) {
   const page = await browser.newPage({ viewport: { width, height: 800 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => { if (m.type() === "error" || /Security Policy/i.test(m.text())) errors.push(m.text().slice(0, 160)); });
+  page.on("requestfailed", (q) => errors.push("failed " + q.url().slice(0, 100)));
   await page.goto(url, { waitUntil: "networkidle" });
   for (let y = 0; y < 12000; y += 600) { await page.mouse.wheel(0, 600); await page.waitForTimeout(250); }
   await page.waitForTimeout(1500);
@@ -20,9 +22,10 @@ for (const width of [360, 390, 412]) {
         if (!clipped) out.push(`${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}.${String(el.className).slice(0, 80)} [${Math.round(b.left)},${Math.round(b.right)}]`);
       }
     }
-    return { vw, scrollW: document.documentElement.scrollWidth, bodyScrollW: document.body.scrollWidth, out: out.slice(0, 15) };
+    window.scrollTo(2000, window.scrollY); const sx = window.scrollX; window.scrollTo(0, window.scrollY);
+    return { sx, html: getComputedStyle(document.documentElement).overflowX, vw, scrollW: document.documentElement.scrollWidth, bodyScrollW: document.body.scrollWidth, out: out.slice(0, 15) };
   });
-  console.log(`::warning title=width ${width}::vw=${r.vw} docScroll=${r.scrollW} bodyScroll=${r.bodyScrollW} errors=${errors.slice(0,2).join(" | ")}`);
+  console.log(`::warning title=width ${width}::vw=${r.vw} scrollX=${r.sx} docScroll=${r.scrollW} bodyScroll=${r.bodyScrollW} errors(${errors.length})=${[...new Set(errors)].slice(0,4).join(" | ")}`);
   for (const o of r.out) console.log(`::warning title=overflow ${width}::${o}`);
   await page.close();
 }
