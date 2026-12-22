@@ -6,12 +6,14 @@ Source: https://sketchfab.com/3d-models/apple-iphone-15-pro-max-black-df17520841
 Title: Apple iPhone 15 Pro Max Black
 */
 
-import React, { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useGLTF, useTexture } from "@react-three/drei";
+
+const MODEL_URL = `${import.meta.env.BASE_URL}models/scene.glb`;
 import * as THREE from "three";
 
 function Model(props) {
-  const { nodes, materials } = useGLTF("/models/scene.glb");
+  const { nodes, materials } = useGLTF(MODEL_URL);
 
   const texture = useTexture(props.item.img);
 
@@ -257,4 +259,4 @@ function Model(props) {
 
 export default Model;
 
-useGLTF.preload("/models/scene.glb");
+useGLTF.preload(MODEL_URL);
