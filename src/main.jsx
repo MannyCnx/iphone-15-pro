@@ -22,6 +22,17 @@ Sentry.init({
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <App />
+    <Sentry.ErrorBoundary
+      fallback={({ error }) => (
+        <div style={{ color: "#fff", padding: "2rem", fontFamily: "sans-serif" }}>
+          <p>Sorry, this page couldn&apos;t load in your browser.</p>
+          <p style={{ opacity: 0.6, fontSize: "0.8rem" }}>
+            {String(error?.message || error)}
+          </p>
+        </div>
+      )}
+    >
+      <App />
+    </Sentry.ErrorBoundary>
   </React.StrictMode>,
 );
